@@ -1,0 +1,23 @@
+- [x] Modifier `style.css` pour ajuster `.sticky-top-block` (top, z-index, margin)
+- [x] Modifier `index.html` pour retirer le z-index inutile sur `.charts-area`
+- [x] Vérifier le rendu sur les deux pages (Global et Détail)
+- [x] Définir la palette de couleurs premium et les dégradés dans `app.js`
+- [x] Implémenter le plugin de texte central pour les graphiques Doughnut
+- [x] Mettre à jour `createDoughnut` pour harmoniser le rendu visuel
+- [x] Valider la cohérence sur tous les graphiques de type "camembert"
+- [x] Insertion des divs de défilement dans `index.html`
+- [x] Ajout des styles CSS pour la barre du haut dans `style.css`
+- [x] Implémentation du script de synchronisation dans `app.js`
+- [x] Appel de la synchronisation lors du chargement des données
+- [x] Vérification du comportement lors du redimensionnement
+- [x] Agrégation des objectifs (tSpend, tRev, tTotal) par client dans `app.js`
+- [x] Création de la logique de phrase de synthèse par client
+- [x] Mise à jour du template HTML des cartes clients avec (obj: ...)
+- [x] Validation des calculs et du rendu final "Impressions par Emplacement"
+- [x] Intégrer les pourcentages dans les tooltips et légendes des Doughnuts
+- [x] Raffiner le format des tooltips ("soit ...") et corriger les unités (Impressions)
+- [x] Améliorer l'emplacement des boutons de sélection de métrique
+- [x] Corriger l'orthographe "Dépenses" et simplifier le titre "Répartition du CA"
+- [x] Moderniser le rendu du graphique d'évolution (Gradients, Points, Tooltips)
+- [x] Synchroniser les graphiques avec la sélection de dates (JJ/MM)
+- [x] Affiner le formatage des KPI (2 décimales et unités partout)

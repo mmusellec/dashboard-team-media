@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Performance Agence</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Flatpickr (Premium Calendar) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/fr.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="circles-background">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+    
+    <div class="app-container">
+        <!-- Barre de navigation latérale -->
+        <nav class="sidebar glass-panel">
+            <div class="nav-logo">
+                <i data-lucide="zap" class="neon-icon"></i>
+            </div>
+            <ul class="nav-links">
+                <li>
+                    <button class="nav-btn active" data-view="globalView" title="Vue Globale Agence">
+                        <i data-lucide="layout-dashboard"></i>
+                    </button>
+                </li>
+                <li>
+                    <button class="nav-btn" data-view="detailView" title="Détail Compte">
+                        <i data-lucide="pie-chart"></i>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="dashboard-content">
+            
+            <!-- VUE GLOBALE AGENCE -->
+            <section id="globalView" class="view active-view">
+                <!-- STICKY TOP BLOCK: Header + Filters -->
+                <div class="sticky-top-block">
+                    <header class="header global-header">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div class="logo">
+                                <h1>Team Pulsar <span>Global Vision</span></h1>
+                            </div>
+                            <button class="glass-btn neon-btn" onclick="openAdminModal()">
+                                <i data-lucide="settings"></i> Paramètres
+                            </button>
+                        </div>
+                    </header>
+
+                    <!-- STICKY FILTER BAR -->
+                    <div class="sticky-filter-bar glass-panel" id="stickyFilterBar">
+                    <div class="filters pill-filters" style="padding: 0;">
+                        
+                        <div class="custom-dropdown" id="dropdownAM">
+                            <div class="filter-pill" onclick="toggleCustomDropdown('dropdownAM')">
+                                <i data-lucide="user" style="width: 16px;"></i>
+                                <span class="dropdown-label">Tous les AM</span>
+                            </div>
+                            <ul class="dropdown-menu glass-panel hidden" id="menuAM">
+                                <!-- JS -->
+                            </ul>
+                            <input type="hidden" id="filterAM" value="all">
+                        </div>
+
+                        <div class="custom-dropdown" id="dropdownAccount">
+                            <div class="filter-pill" onclick="toggleCustomDropdown('dropdownAccount')">
+                                <i data-lucide="briefcase" style="width: 16px;"></i>
+                                <span class="dropdown-label">Tous les Clients</span>
+                            </div>
+                            <ul class="dropdown-menu glass-panel hidden" id="menuAccount">
+                                <!-- JS -->
+                            </ul>
+                            <input type="hidden" id="filterAccount" value="all">
+                        </div>
+
+                        <div class="custom-dropdown" id="dropdownCountry">
+                            <div class="filter-pill" onclick="toggleCustomDropdown('dropdownCountry')">
+                                <i data-lucide="globe" style="width: 16px;"></i>
+                                <span class="dropdown-label">Tous les Pays</span>
+                            </div>
+                            <ul class="dropdown-menu glass-panel hidden" id="menuCountry">
+                                <li onclick="selectCustomOption('dropdownCountry', 'all', 'Tous les Pays')">Tous les Pays</li>
+                                <li onclick="selectCustomOption('dropdownCountry', 'fr', 'France')">France</li>
+                                <li onclick="selectCustomOption('dropdownCountry', 'uk', 'Royaume-Uni')">Royaume-Uni</li>
+                            </ul>
+                            <input type="hidden" id="filterCountry" value="all">
+                        </div>
+
+                        <div class="custom-dropdown" id="dropdownMarket">
+                            <div class="filter-pill" onclick="toggleCustomDropdown('dropdownMarket')">
+                                <i data-lucide="shopping-bag" style="width: 16px;"></i>
+                                <span class="dropdown-label">Toutes Marketplaces</span>
+                            </div>
+                            <ul class="dropdown-menu glass-panel hidden" id="menuMarket">
+                                <!-- JS -->
+                            </ul>
+                            <input type="hidden" id="filterMarketplace" value="all">
+                        </div>
+                        
+                        <div class="date-picker-container" style="position: relative; margin-left: auto;">
+                            <button class="filter-pill date-pill-btn" onclick="toggleDateWidget()">
+                                <i data-lucide="calendar" style="width: 16px;"></i>
+                                <span id="dateBtnLabel">01/04/2026 - 30/04/2026</span>
+                                <i data-lucide="chevron-down" style="width: 16px;"></i>
+                            </button>
+                            
+                            <!-- FLOATING WIDGET -->
+                            <div id="dateWidget" class="glass-panel date-widget hidden">
+                                <div class="date-widget-header">
+                                    <h4>Période d'analyse</h4>
+                                    <button class="close-btn" onclick="toggleDateWidget()">&times;</button>
+                                </div>
+
+                                <div class="date-widget-content">
+                                    <div class="date-presets">
+                                        <button onclick="setRange('today')">Aujourd'hui</button>
+                                        <button onclick="setRange('7days')">7 derniers jours</button>
+                                        <button onclick="setRange('thisMonth')">Ce mois</button>
+                                        <button onclick="setRange('prevMonth')">Mois dernier</button>
+                                        <button onclick="setRange('ytd')">Depuis début d'année</button>
+                                    </div>
+                                    <div class="calendar-wrapper">
+                                        <div id="flatpickr-inline"></div>
+                                    </div>
+                                </div>
+
+                                <input type="hidden" id="dateStart" value="2026-04-01">
+                                <input type="hidden" id="dateEnd" value="2026-04-30">
+
+                                <div class="compare-section" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:15px; margin-top:10px;">
+                                    <label class="compare-toggle">
+                                        <div class="switch">
+                                            <input type="checkbox" id="compareToggle" onchange="toggleCompareOptions()">
+                                            <span class="slider"></span>
+                                        </div>
+                                        <span>Comparer avec la période...</span>
+                                    </label>
+
+                                    <div id="compareOptionsPanel" style="display:none; margin-top:15px;">
+                                        <p style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;">Période de référence</p>
+                                        <div class="date-widget-content">
+                                            <div class="date-presets">
+                                                <button onclick="setCompareRange('prev_period', this)">Période précédente</button>
+                                                <button onclick="setCompareRange('prev_month', this)">Mois précédent</button>
+                                                <button onclick="setCompareRange('prev_year', this)">Même période N-1</button>
+                                            </div>
+                                            <div class="calendar-wrapper">
+                                                <div id="flatpickr-compare-inline"></div>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" id="compareType" value="prev_period">
+                                        <input type="hidden" id="compStart">
+                                        <input type="hidden" id="compEnd">
+                                    </div>
+                                </div>
+
+                                <button class="glass-btn btn-primary" style="width:100%; margin-top:15px;" onclick="applyDateWidget()">Appliquer</button>
+                            </div> <!-- end dateWidget -->
+                            </div> <!-- end date-picker-container -->
+                        </div> <!-- end filters -->
+                    </div> <!-- end sticky-filter-bar -->
+                </div> <!-- end sticky-top-block -->
+                
+                <section class="global-summary kpis">
+                     <div class="glass-panel kpi-card">
+                        <div class="kpi-header">
+                            <h3>Total Clients Gérés</h3>
+                            <i data-lucide="users" class="icon-purple"></i>
+                        </div>
+                        <div class="kpi-value" id="totalClientsCount">--</div>
+                        <div class="kpi-trend" id="trendClients"></div>
+                    </div>
+                    <div class="glass-panel kpi-card">
+                        <div class="kpi-header">
+                            <h3>Dépenses Globales</h3>
+                            <i data-lucide="dollar-sign" class="icon-blue"></i>
+                        </div>
+                        <div class="kpi-value" id="globalSpend">-- €</div>
+                        <div class="kpi-trend" id="trendSpend"></div>
+                    </div>
+                    <div class="glass-panel kpi-card">
+                        <div class="kpi-header">
+                            <h3>CA Ads Global</h3>
+                            <i data-lucide="shopping-cart" class="icon-green"></i>
+                        </div>
+                        <div class="kpi-value" id="globalRevenue">-- €</div>
+                        <div class="kpi-trend" id="trendRevenue"></div>
+                    </div>
+                </section>
+                
+                <section class="clients-grid" id="clientsGrid">
+                    <!-- Rempli en JS avec les cartes clients -->
+                </section>
+                
+                <section class="glass-panel table-section" style="margin-top: 10px;">
+                    <h2>Performances Détaillées par Pays</h2>
+                    <!-- Top Scrollbar -->
+                    <div class="top-scrollbar-wrapper" id="topScrollbarWrapper">
+                        <div class="top-scrollbar-inner" id="topScrollbarInner"></div>
+                    </div>
+                    <div class="table-wrapper" id="mainTableWrapper">
+                        <table class="glass-table">
+                            <thead>
+                                <tr id="globalTableHeaders">
+                                    <th>Client</th>
+                                    <th>Compte</th>
+                                    <th>Marketplace</th>
+                                    <th>Pays</th>
+                                    <th>Dépenses</th>
+                                    <th>Objectif Dépenses</th>
+                                    <th>CA Ads</th>
+                                    <th>Objectif CA Ads</th>
+                                    <th>CA Total</th>
+                                    <th>Objectif CA Total</th>
+                                    <th>ROAS</th>
+                                    <th>Objectif ROAS</th>
+                                    <th>tROAS</th>
+                                    <th>Target tROAS</th>
+                                    <th>ACOS</th>
+                                    <th>Target ACOS</th>
+                                    <th>tACOS</th>
+                                    <th>Target tACOS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="globalTableBody">
+                                <!-- Rempli en JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <!-- VUE DÉTAILLÉE COMPTE -->
+            <section id="detailView" class="view hidden-view">
+                <!-- STICKY TOP BLOCK: Header + Filters -->
+                <div class="sticky-top-block">
+                    <header class="header global-header">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div class="logo">
+                                <h1>Team Pulsar <span>Dashboard</span></h1>
+                            </div>
+                            <button class="glass-btn neon-btn" onclick="openAdminModal()">
+                                <i data-lucide="settings"></i> Paramètres
+                            </button>
+                        </div>
+                    </header>
+
+                    <!-- STICKY FILTER BAR DASHBOARD -->
+                    <div class="sticky-filter-bar glass-panel" id="stickyFilterBarDashboard">
+                        <div class="filters pill-filters" style="padding: 0;">
+
+                        <div class="custom-dropdown" id="dropdownClientSelector">
+                            <div class="filter-pill" onclick="toggleCustomDropdown('dropdownClientSelector')">
+                                <i data-lucide="briefcase" style="width: 16px;"></i>
+                                <span class="dropdown-label" id="clientSelectorLabel">Tous les Clients</span>
+                                <i data-lucide="chevron-down" style="width: 14px; opacity: 0.5;"></i>
+                            </div>
+                            <ul class="dropdown-menu glass-panel hidden" id="menuClientSelector">
+                                <!-- JS -->
+                            </ul>
+                            <input type="hidden" id="clientSelector" value="all">
+                        </div>
+
+                        <div class="custom-dropdown" id="dropdownDashAccount">
+                            <div class="filter-pill" onclick="toggleCustomDropdown('dropdownDashAccount')">
+                                <i data-lucide="layers" style="width: 16px;"></i>
+                                <span class="dropdown-label" id="dashAccountLabel">Tous les Comptes</span>
+                                <i data-lucide="chevron-down" style="width: 14px; opacity: 0.5;"></i>
+                            </div>
+                            <ul class="dropdown-menu glass-panel hidden" id="menuDashAccount">
+                                <!-- JS -->
+                            </ul>
+                            <input type="hidden" id="filterDashAccount" value="all">
+                        </div>
+
+                        <div class="custom-dropdown" id="dropdownDashCountry">
+                            <div class="filter-pill" onclick="toggleCustomDropdown('dropdownDashCountry')">
+                                <i data-lucide="globe" style="width: 16px;"></i>
+                                <span class="dropdown-label" id="dashCountryLabel">Tous les Pays</span>
+                                <i data-lucide="chevron-down" style="width: 14px; opacity: 0.5;"></i>
+                            </div>
+                            <ul class="dropdown-menu glass-panel hidden" id="menuDashCountry">
+                                <!-- JS -->
+                            </ul>
+                            <input type="hidden" id="filterDashCountry" value="all">
+                        </div>
+
+                        <div class="custom-dropdown" id="dropdownDashMarket">
+                            <div class="filter-pill" onclick="toggleCustomDropdown('dropdownDashMarket')">
+                                <i data-lucide="shopping-bag" style="width: 16px;"></i>
+                                <span class="dropdown-label" id="dashMarketLabel">Toutes Marketplaces</span>
+                                <i data-lucide="chevron-down" style="width: 14px; opacity: 0.5;"></i>
+                            </div>
+                            <ul class="dropdown-menu glass-panel hidden" id="menuDashMarket">
+                                <!-- JS -->
+                            </ul>
+                            <input type="hidden" id="filterDashMarketplace" value="all">
+                        </div>
+
+                        <div class="custom-dropdown" id="dropdownDashKpis">
+                            <div class="filter-pill" onclick="toggleCustomDropdown('dropdownDashKpis')">
+                                <i data-lucide="layout-grid" style="width: 16px;"></i>
+                                <span class="dropdown-label">KPIs Personnalisés</span>
+                                <i data-lucide="chevron-down" style="width: 16px;"></i>
+                            </div>
+                            <ul class="dropdown-menu glass-panel hidden multi-select-menu" id="menuDashKpis" style="width: 220px; padding: 10px;">
+                                <div class="kpi-menu-actions" style="display: flex; gap: 5px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px;">
+                                    <button class="kpi-action-btn" onclick="toggleAllKpis(true)">Tout cocher</button>
+                                    <button class="kpi-action-btn" onclick="toggleAllKpis(false)">Tout décocher</button>
+                                </div>
+                                <li class="kpi-option"><label><input type="checkbox" value="ca_total" onchange="toggleKpi('ca_total')"> CA Total</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="ca_ads" onchange="toggleKpi('ca_ads')"> CA Ads</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="ca_org" onchange="toggleKpi('ca_org')"> CA Organique</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="spend" onchange="toggleKpi('spend')"> Dépenses</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="roas" onchange="toggleKpi('roas')"> ROAS</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="acos" onchange="toggleKpi('acos')"> ACOS</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="troas" onchange="toggleKpi('troas')"> tROAS</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="tacos" onchange="toggleKpi('tacos')"> tACOS</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="cpc" onchange="toggleKpi('cpc')"> CPC</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="ctr" onchange="toggleKpi('ctr')"> CTR</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="cvr" onchange="toggleKpi('cvr')"> CVR</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="clics" onchange="toggleKpi('clics')"> Clics</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="achats" onchange="toggleKpi('achats')"> Achats</label></li>
+                                <li class="kpi-option"><label><input type="checkbox" value="impressions" onchange="toggleKpi('impressions')"> Impressions</label></li>
+                            </ul>
+                        </div>
+
+                        <div class="date-picker-container" style="position: relative; margin-left: auto;">
+                            <button class="filter-pill date-pill-btn" onclick="toggleDashDateWidget()">
+                                <i data-lucide="calendar" style="width: 16px;"></i>
+                                <span id="dashDateBtnLabel">01/04/2026 - 30/04/2026</span>
+                                <i data-lucide="chevron-down" style="width: 16px;"></i>
+                            </button>
+                            <div id="dashDateWidget" class="glass-panel date-widget hidden">
+                                <h4>Période d'analyse</h4>
+                                <div class="date-inputs">
+                                    <div>
+                                        <label>Du</label>
+                                        <input type="date" class="glass-input date-input" id="dashDateStart" value="2026-04-01">
+                                    </div>
+                                    <div>
+                                        <label>Au</label>
+                                        <input type="date" class="glass-input date-input" id="dashDateEnd" value="2026-04-30">
+                                    </div>
+                                </div>
+                                
+                                <label class="compare-toggle" style="margin-bottom: 5px;">
+                                    <input type="checkbox" id="dashCompareToggle" onchange="toggleDashCompareOptions()"> 
+                                    <span class="checkmark"></span>
+                                    Comparer avec
+                                </label>
+                                
+                                <div id="dashCompareOptionsPanel" style="display: none; margin-top: 10px;">
+                                    <select class="glass-input" id="dashCompareType" style="width: 100%; margin-bottom: 10px;" onchange="handleDashCompareTypeChange()">
+                                        <option value="prev_month">Période précédente</option>
+                                        <option value="prev_year">Année précédente</option>
+                                        <option value="custom">Personnalisé</option>
+                                    </select>
+                                    
+                                    <div class="date-inputs" id="dashCustomCompareInputs" style="display: none;">
+                                        <div>
+                                             <label>Du (Réf)</label>
+                                             <input type="date" class="glass-input date-input" id="dashCompStart">
+                                        </div>
+                                        <div>
+                                             <label>Au (Réf)</label>
+                                             <input type="date" class="glass-input date-input" id="dashCompEnd">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button class="glass-btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="applyDashDateWidget()">Appliquer</button>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div><!-- end sticky-top-block dashboard -->
+
+                <section class="kpis dynamic-kpis" id="dynamicKpiGrid">
+                    <!-- Généré dynamiquement en JS -->
+                </section>
+
+                <section class="charts-area" style="display: block; margin-bottom: 20px; position: relative;">
+                    <div class="glass-panel chart-container main-chart" style="display: flex; flex-direction: column; position: relative; z-index: 10;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="margin-bottom: 0;">Évolution des Indicateurs</h2>
+                            <div class="custom-dropdown" id="dropdownChartKpis">
+                                <button class="filter-pill" onclick="toggleCustomDropdown('dropdownChartKpis')" style="justify-content: space-between; min-width: 160px; font-weight: 500;">
+                                    <span class="dropdown-label" id="labelChartKpis">2 KPI sélectionnés</span>
+                                    <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+                                </button>
+                                <ul class="dropdown-menu hidden multi-select-menu" id="menuChartKpis" style="right: 0; left: auto; width: 250px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); background: rgba(15,15,35,0.95); backdrop-filter: blur(10px);">
+                                    <!-- Rempli en JS -->
+                                </ul>
+                            </div>
+                        </div>
+                        <div style="flex-grow: 1; position: relative;">
+                            <canvas id="mainChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                    <div class="glass-panel chart-container pie-chart">
+                        <h2>Répartition du CA</h2>
+                        <canvas id="pieCaTypeChart"></canvas>
+                    </div>
+
+                    <div class="glass-panel chart-container pie-chart" style="display: flex; flex-direction: column;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="margin-bottom: 0;">Performances Formats</h2>
+                            <div class="custom-dropdown" id="dropdownChartFormat" style="position: relative; z-index: 100;">
+                                <button class="filter-pill" onclick="toggleCustomDropdown('dropdownChartFormat')" style="padding: 4px 10px; font-size: 11px; height: 24px; min-width: 60px; justify-content: space-between;">
+                                    <span class="dropdown-label" id="labelChartFormat">CA</span>
+                                    <i data-lucide="chevron-down" style="width: 12px; height: 12px;"></i>
+                                </button>
+                                <ul class="dropdown-menu hidden" id="menuChartFormat" style="right: 0; left: auto; width: 100px;">
+                                    <li onclick="setChartContextDropdown('format', 'ca_total', 'CA', 'dropdownChartFormat')">CA</li>
+                                    <li onclick="setChartContextDropdown('format', 'spend', 'Dépenses', 'dropdownChartFormat')">Dépenses</li>
+                                    <li onclick="setChartContextDropdown('format', 'roas', 'ROAS', 'dropdownChartFormat')">ROAS</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div style="flex-grow: 1; position: relative;">
+                            <canvas id="pieFormatChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel chart-container pie-chart" style="display: flex; flex-direction: column;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="margin-bottom: 0;">Performances Catégories</h2>
+                            <div class="custom-dropdown" id="dropdownChartCategory" style="position: relative; z-index: 100;">
+                                <button class="filter-pill" onclick="toggleCustomDropdown('dropdownChartCategory')" style="padding: 4px 10px; font-size: 11px; height: 24px; min-width: 60px; justify-content: space-between;">
+                                    <span class="dropdown-label" id="labelChartCategory">CA</span>
+                                    <i data-lucide="chevron-down" style="width: 12px; height: 12px;"></i>
+                                </button>
+                                <ul class="dropdown-menu hidden" id="menuChartCategory" style="right: 0; left: auto; width: 100px;">
+                                    <li onclick="setChartContextDropdown('category', 'ca_total', 'CA', 'dropdownChartCategory')">CA</li>
+                                    <li onclick="setChartContextDropdown('category', 'spend', 'Dépenses', 'dropdownChartCategory')">Dépenses</li>
+                                    <li onclick="setChartContextDropdown('category', 'roas', 'ROAS', 'dropdownChartCategory')">ROAS</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div style="flex-grow: 1; position: relative;">
+                            <canvas id="pieCategoryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel chart-container pie-chart">
+                        <h2>ROAS par Emplacement</h2>
+                        <canvas id="piePlacementRoasChart"></canvas>
+                    </div>
+
+                    <div class="glass-panel chart-container pie-chart">
+                        <h2>Impressions par Emplacement</h2>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="glass-panel table-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 style="margin-bottom: 0;">Détails des Campagnes</h2>
+                        <div class="filters pill-filters" style="padding: 0;">
+                            <button class="filter-pill active-pill" id="btnAllCamps" onclick="toggleCampsView('all')">Toutes</button>
+                            <button class="filter-pill" id="btnTopFlopCamps" onclick="toggleCampsView('topflop')">Top 3 & Flop 3</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="glass-table">
+                            <thead>
+                                <tr>
+                                    <th>Nom de la Campagne</th>
+                                    <th>Compte</th>
+                                    <th>Statut</th>
+                                    <th>Budget</th>
+                                    <th>Dépensé</th>
+                                    <th>Revenus</th>
+                                    <th>ROAS</th>
+                                    <th>tROAS</th>
+                                    <th>ACOS</th>
+                                    <th>tACOS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="campaignTableBody">
+                                <!-- Rempli en JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px;">
+                    <div class="glass-panel table-section">
+                        <h2>Performances Produits</h2>
+                        <div class="table-wrapper">
+                            <table class="glass-table" style="min-width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th>Dépensé</th>
+                                        <th>Revenus</th>
+                                        <th>ROAS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel table-section">
+                        <h2>Performances Mots-Clés</h2>
+                        <div class="table-wrapper">
+                            <table class="glass-table" style="min-width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>Mot-Clé</th>
+                                        <th>Dépensé</th>
+                                        <th>Revenus</th>
+                                        <th>ROAS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="keywordTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL ADMIN HUB -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="glass-panel modal-content" style="width: 800px; max-width: 95%;">
+            <div class="modal-header">
+                <h2>Panel Admin</h2>
+                <button class="glass-btn close-btn" onclick="closeAdminModal()" style="border:none; padding:8px;"><i data-lucide="x"></i></button>
+            </div>
+            
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="switchAdminTab('tab-accounts')">Comptes Clients</button>
+                <button class="tab-btn" onclick="switchAdminTab('tab-am')">Account Managers</button>
+                <button class="tab-btn" onclick="switchAdminTab('tab-market')">Marketplaces</button>
+            </div>
+
+            <div class="tab-content active" id="tab-accounts">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+                    <select class="glass-input" id="selectAccountToEdit" style="width: 60%;" onchange="loadAccountToEdit(this.value)">
+                        <!-- JS -->
+                    </select>
+                    <button class="glass-btn neon-btn" onclick="prepareNewAccount()">+ Nouveau Compte</button>
+                </div>
+                
+                <form id="accountForm" class="modal-form" onsubmit="saveAccount(event)">
+                    <input type="hidden" id="accId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nom de la Marque</label>
+                            <input type="text" class="glass-input" id="accName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Account Manager</label>
+                            <select class="glass-input" id="accAm" required></select>
+                        </div>
+                    </div>
+
+                    <div id="deploymentEditor" style="display:none; margin-top:20px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.1)">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+                            <select class="glass-input" id="selectDeployment" style="width: 60%;" onchange="loadDeploymentToEdit(this.value)">
+                                <!-- JS -->
+                            </select>
+                            <button type="button" class="glass-btn neon-btn" onclick="prepareNewDeployment()">+ Nouveau pays</button>
+                        </div>
+                        
+                        <input type="hidden" id="depId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Pays Déployé</label>
+                                <select class="glass-input" id="accCountry" required>
+                                    <option value="fr">France</option>
+                                    <option value="uk">Royaume-Uni</option>
+                                    <option value="es">Espagne</option>
+                                    <option value="de">Allemagne</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Marketplace</label>
+                                <select class="glass-input" id="accMarket" required></select>
+                            </div>
+                        </div>
+
+                        <div class="form-section-title" style="display:flex; justify-content:space-between; align-items:center;">
+                            <span>Objectifs Mensuels (Targets)</span>
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <select class="glass-input" id="accTargetYear" style="padding: 5px 10px; font-size: 12px;">
+                                    <option value="2026">2026</option>
+                                    <option value="2025">2025</option>
+                                </select>
+                                <button type="button" class="glass-btn" style="padding: 5px 15px; font-size: 12px; border-color: var(--neon-purple);" onclick="replicateJanuaryTargets()">Copier Janv. sur l'année</button>
+                            </div>
+                        </div>
+                        
+                        <div class="monthly-targets-wrapper">
+                            <table class="targets-grid-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mois</th>
+                                        <th>Dépenses (€)</th>
+                                        <th>Ads Rev (€)</th>
+                                        <th>Total Rev (€)</th>
+                                        <th>tROAS</th>
+                                        <th>tACOS (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="monthlyTargetsBody">
+                                    <!-- JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="submit" class="glass-btn btn-primary" id="btnSaveAccount">Enregistrer la Marque & le Pays sélectionné</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="tab-content" id="tab-am">
+                <form onsubmit="addAM(event)" class="modal-form" style="margin-bottom: 30px;">
+                    <div class="form-row" style="align-items: flex-end;">
+                        <div class="form-group" style="flex:1;">
+                            <label>Nouvel Account Manager</label>
+                            <input type="text" class="glass-input" id="newAmName" required placeholder="Nom et Prénom">
+                        </div>
+                        <button type="submit" class="glass-btn btn-primary">Créer AM</button>
+                    </div>
+                </form>
+                <div class="form-section-title">Liste des AM actifs</div>
+                <div id="amList" style="margin-top: 15px; display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+
+            <div class="tab-content" id="tab-market">
+                <form onsubmit="addMarketplace(event)" class="modal-form" style="margin-bottom: 30px;">
+                    <div class="form-row" style="align-items: flex-end;">
+                        <div class="form-group" style="flex:1;">
+                            <label>Nouvelle Marketplace</label>
+                            <input type="text" class="glass-input" id="newMarketName" required placeholder="Nom de la marketplace">
+                        </div>
+                        <button type="submit" class="glass-btn btn-primary">Créer Marketplace</button>
+                    </div>
+                </form>
+                <div class="form-section-title">Liste des Marketplaces actives</div>
+                <div id="marketList" style="margin-top: 15px; display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
